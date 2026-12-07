@@ -20,7 +20,7 @@ const outDir = resolve(flag('out', 'out'));
 const shots = [
   ['1-board.png', flag('board', '#/')],
   ['2-detail.png', `#/p/${flag('detail', 'curvance')}`],
-  ['3-filtered.png', flag('filtered', '#/?tier=floor&sort=perh&dir=-1')],
+  ['3-filtered.png', flag('filtered', '#/?tier=watch&sort=perh&dir=-1')],
 ];
 const BROWSERS = [
   'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
