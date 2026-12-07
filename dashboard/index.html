@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Radar: pre-token protocols priced from the snapshot, every farm costed in dollars and hours</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!--
+  How to check this board; each line names the code behind it.
+  Data      ../data.js (written by main.ts): RADAR_SNAPSHOT is /input/snapshot.json as read, RADAR_BOARD is board.json.
+  Figures   build() in model.js; main.ts runs it in Node for board.json, page.js runs the same file here and checkBoard()
+            reports whether the table equals RADAR_BOARD row for row. That shows page, file and code agree; the model's own
+            evidence is the held-out tests.
+  Coverage  sortIntoBuckets() puts every protocol in exactly one bucket; checkBoard() counts the watchlist rows.
+  Value     price(): TVL carried by its 7-day pace (carryFactor, kept only if testValueTerms improves), times a multiple
+            fitted on traded tokens (fitHuberRidge, terms picked by chooseTerms), times the launch odds from the months
+            with no token (fitRidgeLogit, hazard). Held out: testValueTerms, testOddsTerms.
+  Farm      costFarm(): nine steps, each with its dollars, hands-on time and elapsed time.
+  Assumed   not derived from the snapshot: GAS, PAYOUT_CHAINS, ACTIONS, riskPerYear tiers, the 10% drop share, the T-bill rate.
+-->
+<header class="top">
+  <a class="brand" href="#/"><span class="mark" aria-hidden="true"></span>Launch Radar</a>
+  <p class="tag">Every DefiLlama protocol that records no token, ranked by what its launch would be worth from its own TVL, 7-day growth and months without a token; each farm costed in dollars and hours.</p>
+  <p class="meta" id="meta"></p>
+</header>
+<main id="app" aria-busy="true"><p class="note">Recomputing the board from the snapshot&hellip;</p></main>
+<script src="../data.js"></script>
+<script src="model.js"></script>
+<script src="page.js"></script>
+</body>
+</html>
