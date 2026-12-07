@@ -5,7 +5,8 @@
 //   2. runs the value model, dashboard/model.js (the page runs the very same file in the browser);
 //   3. refuses its own board if the scorer would (lib/gate.ts);
 //   4. writes board.json and data.js (the snapshot and the board, which the page re-checks itself against);
-//   5. copies dashboard/ and screenshots/ and, last, writes dossier.json with make.fun's library.
+//   5. copies dashboard/ and screenshots/ (each screenshot must be a 1440x900 PNG) and, last, writes dossier.json
+//      with make.fun's library, reporting how much of its 64 KiB text budget the dashboard source uses.
 // No clock, no network, no unseeded randomness: two runs write the same bytes.
 //
 // Outside the grader, MAKEFUN_OUTPUT_DIR (or --output) stands in for /output:
@@ -52,6 +53,12 @@ function copyFlat(from: string, to: string): string[] {
   return names;
 }
 
+/** A PNG's width and height from its IHDR chunk, or null when the file is not a PNG. */
+function pngSize(file: string): [number, number] | null {
+  const head = readFileSync(file).subarray(0, 24);
+  return head.length === 24 && head.toString('latin1', 1, 4) === 'PNG' ? [head.readUInt32BE(16), head.readUInt32BE(20)] : null;
+}
+
 const input = option('input', '/input');
 const snapshotPath = input.endsWith('.json') ? input : join(input, 'snapshot.json');
 if (!existsSync(snapshotPath)) stop(`no snapshot at ${snapshotPath}: pass --input <snapshot.json|directory>`);
@@ -72,14 +79,21 @@ writeFileSync(join(out, 'data.js'), `window.RADAR_SNAPSHOT = ${snapshotText};\nw
 const pageFiles = copyFlat(join(here, 'dashboard'), join(out, 'dashboard'));
 const shots = copyFlat(join(here, 'screenshots'), join(out, 'screenshots'));
 if (shots.length !== 3) stop(`screenshots/ holds ${shots.length} files: hand in exactly 3 (1-board, 2-detail, 3-filtered)`);
+for (const name of shots) {
+  const size = pngSize(join(out, 'screenshots', name));
+  if (size === null || size[0] !== 1440 || size[1] !== 900) stop(`screenshots/${name} is ${size === null ? 'not a PNG' : `${size[0]}x${size[1]}`}: every screenshot must be 1440x900 (node tools/shoot.mjs)`);
+}
 
 // Written last: the scorer rebuilds the dossier from this /output and compares the bytes.
-writeFileSync(join(out, 'dossier.json'), buildDossier(out, { text_max_bytes: 65_536 }));
+const dossier = buildDossier(out, { text_max_bytes: 65_536 });
+writeFileSync(join(out, 'dossier.json'), dossier);
+const dossierBytes = Buffer.byteLength((JSON.parse(Buffer.from(dossier).toString('utf8')) as { text: string }).text);
 
 const { ledger, farm } = board;
 const calls = Object.entries(farm.calls).map(([call, n]) => `${n} ${call}`).join(', ');
 process.stdout.write(
   `token radar: ${ledger.ranked} pre-token protocols ranked, watchlist ${ledger.watchlist}/${ledger.watchlistTotal}, ` +
     `${ledger.traded} traded tokens used as comparables, ${ledger.excluded} set aside by the house rule; farm calls: ${calls}\n` +
-    `token radar: wrote board.json, data.js, dashboard/ (${pageFiles.length} files), screenshots/ (${shots.length}) and dossier.json\n`,
+    `token radar: wrote board.json, data.js, dashboard/ (${pageFiles.length} files), screenshots/ (${shots.length}) and dossier.json ` +
+    `(text ${dossierBytes} of 65536 bytes)\n`,
 );
