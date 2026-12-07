@@ -3,14 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Launch Radar: pre-token protocols priced from the snapshot, every farm costed in dollars and hours</title>
+<title>Launch Radar: pre-token protocols priced from the snapshot, every farm costed</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<!-- To check the board: ../data.js (main.ts) holds RADAR_SNAPSHOT (the input) and RADAR_BOARD (board.json). build() in model.js runs in
-  Node for the file and here for the page; checkBoard() compares the two (they agree; the model's evidence is its held-out tests).
-  price() = TVL carried by its 7-day pace x a multiple fitted on traded tokens x odds from months with no token; costFarm() writes
-  the ten steps. Assumed, and printed on the page: GAS, PAYOUT_CHAINS, ACTIONS, riskPerYear, GUARD, FARM_PER_HOUR, the drop share. -->
+<!-- ../data.js (main.ts) holds RADAR_SNAPSHOT and RADAR_BOARD (board.json). build() in model.js runs in Node for the file and here
+  for the page; checkBoard() compares the two. price() = carried TVL x a fitted multiple x odds; costFarm() writes the ten steps. -->
 <header class="top">
   <a class="brand" href="#/"><span class="mark" aria-hidden="true"></span>Launch Radar</a>
   <p class="tag">Every DefiLlama protocol that records no token and is not set aside by a listed rule, ranked by what its launch would be worth from its own TVL, 7-day growth and months without a token; each farm costed in dollars and hours.</p>
